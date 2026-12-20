@@ -1,0 +1,16 @@
+{
+  "$schema": "https://opencode.ai/config.json",
+  "default_agent": "engineer",
+  "watcher": {
+    "ignore": [
+      "experiments/results/**",
+      "benchmarks/reports/**",
+      ".dvc/**"
+    ]
+  },
+  "permissions": [
+    { "action": "shell", "resource": "git push *", "effect": "ask" },
+    { "action": "shell", "resource": "rm -rf *", "effect": "ask" },
+    { "action": "read", "resource": ".env", "effect": "ask" }
+  ]
+}

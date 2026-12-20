@@ -1,0 +1,15 @@
+# Deployment — {{ project_name }}
+
+How this project is built, packaged, and released:
+
+- Build: _TBD_
+- Package/artifact: _TBD_
+- Release: Semantic Versioning tags (`vMAJOR.MINOR.PATCH`) from `main`;
+  record dataset/model versions alongside experiment reports.
+{% if enable_github_actions -%}
+- CI: `.github/workflows/ci.yml` (validate on push/PR).
+{% endif -%}
+{% if enable_docker -%}
+- Container: `Dockerfile` at repo root (`docker build -t {{ project_slug }} .`).
+{% endif -%}
+Fill in environment, rollback, and verification steps as they stabilize.

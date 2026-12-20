@@ -1,0 +1,25 @@
+# Tests — {{ project_name }}
+
+Strategy: [../docs/testing-strategy.md](../docs/testing-strategy.md).
+Language mapping for this project ({{ language }}):
+
+{% if language == 'python' -%}
+- Run: `uv run pytest`
+- Smoke test: `tests/test_smoke.py` checks the generated package imports
+  and its placeholder function works. Replace/extend as features land.
+{% elif language == 'rust' -%}
+- Run: `cargo test`
+- Smoke test: `tests/smoke.rs` integration test over the generated crate.
+{% elif language == 'matlab' -%}
+- Run (in MATLAB): `run_all_tests` from the project root
+- Smoke test: `tests/Test{{ package_name }}Main.m` (matlab.unittest).
+{% elif language == 'r' -%}
+- Run: `Rscript -e "testthat::test_dir('tests/testthat')"`
+  (after loading the package, e.g. via `pkgload::load_all()`).
+- Smoke test: `tests/testthat/test-smoke.R`.
+{% else -%}
+- Run: `./scripts/run_tests.sh` (configure for your language).
+- Layout check: `./scripts/validate_structure.sh`
+{% endif %}
+Scientific validation (reference values, experiments) is recorded under
+`experiments/` / `benchmarks/`, not only as asserts here.

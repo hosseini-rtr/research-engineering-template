@@ -1,0 +1,30 @@
+# --- Operating system / editors ---
+.DS_Store
+*.swp
+*~
+.idea/
+.vscode/
+
+# --- Secrets: never commit credentials ---
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+
+# --- Experiments & large artifacts: keep raw data out of Git ---
+# Track definitions, configurations, and reports; ignore raw results.
+experiments/results/*
+!experiments/results/README.md
+benchmarks/reports/*
+!benchmarks/reports/README.md
+
+# --- AI/ML artifacts (track metadata; version data with DVC or releases) ---
+datasets/*
+!datasets/README.md
+models/*
+!models/README.md
+evaluation/results/*
+!evaluation/README.md
+
+# DVC manages its own cache ignores via .dvc/.gitignore.

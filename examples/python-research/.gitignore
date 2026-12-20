@@ -1,0 +1,30 @@
+# --- Operating system / editors ---
+.DS_Store
+*.swp
+*~
+.idea/
+.vscode/
+
+# --- Secrets: never commit credentials ---
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+
+# --- Python ---
+__pycache__/
+*.py[co]
+.venv/
+.pytest_cache/
+.ruff_cache/
+dist/
+*.egg-info/
+
+# --- Experiments & large artifacts: keep raw data out of Git ---
+# Track definitions, configurations, and reports; ignore raw results.
+experiments/results/*
+!experiments/results/README.md
+benchmarks/reports/*
+!benchmarks/reports/README.md
+

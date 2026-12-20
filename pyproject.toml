@@ -1,0 +1,28 @@
+[project]
+name = "research-engineering-template"
+version = "0.1.0"
+description = "Language-agnostic Research Engineering Template (Copier): core + language adapters + profiles + extensions"
+readme = "README.md"
+requires-python = ">=3.11"
+license = { text = "MIT" }
+authors = [{ name = "Research Engineering Template Contributors" }]
+dependencies = []
+
+[dependency-groups]
+dev = [
+    "copier>=9.0",
+    "pytest>=8.0",
+    "pyyaml>=6.0",
+    "tomli>=2.0; python_version < '3.11'",
+]
+
+# This repository is a Copier template, not an installable package.
+[tool.uv]
+package = false
+
+[tool.ruff]
+line-length = 100
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q"

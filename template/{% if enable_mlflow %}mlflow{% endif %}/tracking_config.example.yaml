@@ -1,0 +1,5 @@
+# Example MLflow tracking configuration (starter — adjust to your setup).
+# Copy values into your training code environment; do not commit secrets.
+tracking_uri: http://127.0.0.1:5000
+experiment_name: research-engineering-template
+# artifact_location: ./mlruns  # local default if no server is used

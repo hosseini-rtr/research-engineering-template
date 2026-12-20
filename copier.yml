@@ -1,0 +1,233 @@
+# Research Engineering Template (RET) — Copier configuration.
+#
+# The rendered project lives in ./template (see _subdirectory below), so this
+# repository's own files (docs/, tests/, examples/) are never copied into
+# generated projects.
+#
+# Answers are recorded in the generated project's .copier-answers.yml, which
+# is what makes `copier update` possible later.
+
+_min_copier_version: "9.0.0"
+_subdirectory: template
+_answers_file: .copier-answers.yml
+_envops:
+  undefined: jinja2.StrictUndefined
+
+# ---------------------------------------------------------------------------
+# Project metadata
+# ---------------------------------------------------------------------------
+
+project_name:
+  type: str
+  help: Human-readable project name (e.g. "Video Research Platform")
+  default: My Research Project
+
+project_slug:
+  type: str
+  help: Repository slug (lowercase letters, digits, and dashes; starts with a letter)
+  default: "{{ project_name | lower | replace(' ', '-') | replace('_', '-') | replace('.', '-') }}"
+  validator: >-
+    {% if not (project_slug | regex_search('^[a-z][a-z0-9-]*$')) %}
+    Use lowercase letters, digits, and dashes; start with a letter.
+    {% endif %}
+
+project_description:
+  type: str
+  help: One-sentence project description
+  default: A reproducible research engineering project.
+
+author_name:
+  type: str
+  help: Author / maintainer name (may be left empty)
+  default: ""
+
+organization:
+  type: str
+  help: Organization or team name (optional)
+  default: ""
+
+copyright_year:
+  type: str
+  help: Copyright year, used in the generated LICENSE file
+  default: "2026"
+
+license:
+  type: str
+  help: Project license
+  choices:
+    MIT: MIT
+    Apache-2.0: Apache-2.0
+    BSD-3-Clause: BSD-3-Clause
+    Unlicense: Unlicense
+    Proprietary: Proprietary
+  default: MIT
+
+# ---------------------------------------------------------------------------
+# Project profile and language
+# ---------------------------------------------------------------------------
+
+profile:
+  type: str
+  help: Project profile (controls research/, experiments/, docs/ layout)
+  choices:
+    Research Project: research
+    Software Engineering Project: software
+    AI/ML Project: ai-ml
+  default: research
+
+language:
+  type: str
+  help: Primary programming language (controls tooling and file conventions)
+  choices:
+    Generic (language-independent): generic
+    Python: python
+    Rust: rust
+    MATLAB: matlab
+    R: r
+  default: python
+
+# ---------------------------------------------------------------------------
+# AI / specification integrations (always optional)
+# ---------------------------------------------------------------------------
+
+enable_opencode:
+  type: bool
+  help: Generate OpenCode integration (.opencode/ agents and skills, opencode.jsonc)
+  default: true
+
+enable_openspec:
+  type: bool
+  help: Generate OpenSpec skeleton (openspec/config.yaml, specs/, changes/)
+  default: true
+
+# ---------------------------------------------------------------------------
+# Optional extensions (independently toggleable)
+# ---------------------------------------------------------------------------
+
+enable_github_actions:
+  type: bool
+  help: Generate a GitHub Actions CI workflow for the selected language
+  default: false
+
+enable_docker:
+  type: bool
+  help: Generate a Dockerfile and .dockerignore for the selected language
+  default: false
+
+enable_dvc:
+  type: bool
+  help: Generate a starter DVC configuration for data/artifact versioning
+  default: false
+
+enable_jupyter:
+  type: bool
+  help: Generate a notebooks/ workspace with an example notebook
+  default: false
+
+enable_mlflow:
+  type: bool
+  help: Generate MLflow experiment-tracking starter files
+  default: false
+
+enable_mkdocs:
+  type: bool
+  help: Generate MkDocs configuration (mkdocs.yml, docs/index.md)
+  default: false
+
+# ---------------------------------------------------------------------------
+# Repository bootstrap
+# ---------------------------------------------------------------------------
+
+init_git:
+  type: bool
+  help: Initialize a Git repository in the generated project (requires --trust)
+  default: true
+
+# ---------------------------------------------------------------------------
+# Derived values (computed, never asked)
+# ---------------------------------------------------------------------------
+
+python_package:
+  type: str
+  when: false
+  default: "{{ project_slug | replace('-', '_') }}"
+
+package_name:
+  type: str
+  when: false
+  default: "{{ project_slug | replace('-', '_') }}"
+
+# R package names allow letters, digits and dots (no underscores/dashes).
+r_package:
+  type: str
+  when: false
+  default: "{{ project_slug | replace('-', '.') }}"
+
+# ---------------------------------------------------------------------------
+# Tasks and messages
+# ---------------------------------------------------------------------------
+
+_tasks:
+  - "{% if init_git %}git init -q{% endif %}"
+
+_message_before_copy: |
+  Research Engineering Template (RET) — generating your project.
+
+  You will be asked a few questions. Press Enter to accept defaults.
+  Use --data / --data-file for non-interactive generation (see docs/GETTING-STARTED.md).
+
+_message_after_copy: |
+  Project "{{ project_name }}" ({{ project_slug }}) has been generated.
+
+  Next steps:
+
+  1. Change into the project directory:
+
+       cd {{ _copier_conf.dst_path }}
+
+  {%- if init_git %}
+  2. A Git repository was initialized. Make your first commit when ready:
+
+       git add -A && git commit -m "Initial commit ({% if profile == 'research' %}research{% elif profile == 'software' %}software{% else %}AI/ML{% endif %} project scaffold)"
+
+  {% endif -%}
+  {%- if language == 'python' %}
+  {{ 3 if init_git else 2 }}. Install dependencies and run the smoke test:
+
+       uv sync
+       uv run pytest
+
+  {% elif language == 'rust' -%}
+  {{ 3 if init_git else 2 }}. Build and run the smoke test:
+
+       cargo test
+
+  {% elif language == 'matlab' -%}
+  {{ 3 if init_git else 2 }}. Open the project in MATLAB, add src/{{ package_name }} and the project
+     root to the path, then run the tests (see README.md).
+
+  {% elif language == 'r' -%}
+  {{ 3 if init_git else 2 }}. Initialize renv and run the tests:
+
+       Rscript -e "renv::init()"
+       Rscript -e "testthat::test_dir('tests/testthat')"
+
+  {% else -%}
+  {{ 3 if init_git else 2 }}. Read README.md for setup instructions for your chosen toolchain.
+
+  {% endif -%}
+  {%- if enable_openspec %}
+  OpenSpec: a skeleton (openspec/) was generated. Run `openspec init` only to
+  refresh tool-managed files; `openspec validate` checks the skeleton.
+  {% endif -%}
+  {%- if enable_opencode %}
+  OpenCode: open the project with OpenCode. Agents: researcher, engineer,
+  reviewer. Skills live under .opencode/skills/.
+  {% endif -%}
+  {%- if enable_dvc %}
+  DVC: run `dvc init` to fully initialize the starter configuration.
+  {% endif -%}
+  {%- if enable_mkdocs %}
+  MkDocs: run `mkdocs serve` to preview documentation (optional dependency).
+  {% endif %}
+  See CONTRIBUTING.md for workflow, traceability, and testing conventions.

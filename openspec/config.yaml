@@ -1,0 +1,28 @@
+schema: spec-driven
+
+# Project context for the Research Engineering Template (this repo).
+# Skeleton created by `openspec init` (OpenSpec 2.4.1) and filled in here.
+context: |
+  Repository: Research Engineering Template (RET), a Copier 9 template.
+  Layout: copier.yml (questions) + template/ (rendered tree) + tests/ + docs/ + examples/.
+  Generated projects are language-agnostic at the core; language specifics live only in language adapters (Python, Rust, MATLAB, R, generic).
+  Profiles (research, software, ai-ml) are orthogonal to languages and conditionally add directories.
+  OpenCode and OpenSpec generation are optional toggles; generated projects must work without either.
+  Verify every template change with uv run pytest (7-case generation matrix in tests/test_generation.py).
+
+rules:
+  specs:
+    - Every requirement describes observable generation behavior (files present/absent, config validity) verifiable by the matrix tests
+    - Language-isolation requirements must name the forbidden foreign files explicitly
+  design:
+    - Record structural decisions in docs/ARCHITECTURE.md with alternatives and consequences
+  tasks:
+    - Each task states how completion is verified (pytest case, generated-tree inspection, or CLI validation)
+
+operations:
+  apply:
+    guidance:
+      - Keep test summaries concise; report failures honestly, including unverified areas
+  archive:
+    guidance:
+      - Summarize the archive outcome before finishing

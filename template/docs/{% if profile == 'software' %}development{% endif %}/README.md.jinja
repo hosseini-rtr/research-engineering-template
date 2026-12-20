@@ -1,0 +1,18 @@
+# Development — {{ project_name }}
+
+Local workflow beyond README basics:
+
+- Branch/commit conventions: `CONTRIBUTING.md` (repo root).
+- Tests: `../testing-strategy.md`; run via `scripts/run_tests.sh`.
+{% if language == 'python' -%}
+- Python: `uv sync`, `uv run pytest`, `uv run ruff check .`
+{% elif language == 'rust' -%}
+- Rust: `cargo test`, `cargo clippy`, `cargo fmt --check`
+{% elif language == 'matlab' -%}
+- MATLAB: add `src/` + `tests/` to path, run `run_all_tests`
+{% elif language == 'r' -%}
+- R: `renv::init()` once, then `testthat::test_dir('tests/testthat')`
+{% else -%}
+- Add your language's commands here when the stack is chosen.
+{% endif %}
+- Layout validation: `./scripts/validate_structure.sh`

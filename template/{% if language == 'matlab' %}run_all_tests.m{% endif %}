@@ -1,0 +1,13 @@
+function results = run_all_tests()
+%RUN_ALL_TESTS Run the matlab.unittest suite under tests/.
+%   RESULTS = RUN_ALL_TESTS runs every test in the tests/ directory and
+%   asserts success. Invoke from the project root in MATLAB:
+%       results = run_all_tests;
+
+here = fileparts(mfilename('fullpath'));
+addpath(genpath(fullfile(here, 'src')));
+
+suite = testsuite(fullfile(here, 'tests'));
+results = run(suite);
+assertSuccess(results);
+end

@@ -1,0 +1,22 @@
+# Scripts — {{ project_name }}
+
+| Script | Purpose |
+| --- | --- |
+| `run_tests.sh` | Run the {{ language }} test suite (entry point used by docs/CI). |
+| `validate_structure.sh` | Check core files/directories exist (language-independent). |
+
+{% if language == 'python' -%}
+`run_tests.sh` runs `uv run pytest`.
+{% elif language == 'rust' -%}
+`run_tests.sh` runs `cargo test`.
+{% elif language == 'matlab' -%}
+`run_tests.sh` calls MATLAB in batch mode if available; otherwise it
+prints the command to run inside MATLAB. MATLAB is not required to
+validate the repository layout (`validate_structure.sh`).
+{% elif language == 'r' -%}
+`run_tests.sh` runs the testthat suite via Rscript.
+{% else -%}
+`run_tests.sh` is a placeholder until a language toolchain is chosen.
+{% endif %}
+Scripts must be safe by default: no network, no secrets, no destructive
+operations. Experiments run via their recorded configurations, not here.

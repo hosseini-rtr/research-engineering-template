@@ -1,0 +1,17 @@
+# --- Operating system / editors ---
+.DS_Store
+*.swp
+*~
+.idea/
+.vscode/
+
+# --- Secrets: never commit credentials ---
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+
+# --- Rust ---
+/target/
+

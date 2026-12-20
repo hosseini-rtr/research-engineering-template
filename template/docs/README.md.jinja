@@ -1,0 +1,24 @@
+# Documentation — {{ project_name }}
+
+| Document | Contents |
+| --- | --- |
+| [testing-strategy.md](testing-strategy.md) | Test levels and this project's language mapping |
+| [traceability.md](traceability.md) | PAPER → REQ → Spec → ADR → Code → TEST → EXP chain, IDs, origins |
+| [reproducibility.md](reproducibility.md) | Environments, seeds, checksums, artifact policy |
+{% if profile != 'software' -%}
+| [experiments.md](experiments.md) | Experiment/benchmark lifecycle and templates |
+{% endif -%}
+| [decisions/](decisions/README.md) | Architecture decision records (ADRs) |
+{% if profile == 'software' -%}
+| [architecture/](architecture/README.md) | System architecture and module map |
+| [api/](api/README.md) | API/interface contracts |
+| [development/](development/README.md) | Local development workflow |
+| [deployment/](deployment/README.md) | Deployment and release notes |
+{% endif -%}
+{% if enable_openspec -%}
+| [../openspec/specs/](../openspec/specs/README.md) | Capability specifications |
+| [../openspec/changes/](../openspec/changes/README.md) | Proposed changes |
+{% endif -%}
+{% if profile != 'software' -%}
+| [../research/references.md](../research/references.md) | Bibliography (PAPER ids) |
+{% endif -%}

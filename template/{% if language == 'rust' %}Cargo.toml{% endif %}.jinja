@@ -1,0 +1,11 @@
+[package]
+name = {{ project_slug | to_nice_json }}
+version = "0.1.0"
+edition = "2021"
+description = {{ project_description | to_nice_json }}
+license = {{ license | to_nice_json }}
+{% if author_name %}
+authors = [{{ author_name | to_nice_json }}]
+{% endif %}
+
+[dependencies]

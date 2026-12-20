@@ -1,0 +1,16 @@
+"""Smoke test for the generated {{ python_package }} package.
+
+Verifies the src-layout package imports and its placeholder behaves.
+Extend alongside features (see docs/testing-strategy.md); tag tests
+with TEST/REQ ids as the suite grows.
+"""
+
+from {{ python_package }} import greet
+
+
+def test_greet_default():
+    assert greet() == "Hello, world!"
+
+
+def test_greet_named():
+    assert greet("researcher") == "Hello, researcher!"

@@ -1,0 +1,244 @@
+# {{ project_name }}
+
+{{ project_description }}
+{% if author_name or organization %}
+Maintainer{% if organization %} ({{ organization }}){% endif %}: {{ author_name or "—" }} · License: {{ license }}
+{% endif %}
+{% if profile == 'research' -%}
+**Profile:** Research Project — paper-based, experiment-driven development with
+scientific traceability (see [docs/traceability.md](docs/traceability.md)).
+{% elif profile == 'software' -%}
+**Profile:** Software Engineering Project — specification-driven development
+(see [docs/testing-strategy.md](docs/testing-strategy.md)).
+{% else -%}
+**Profile:** AI/ML Project — dataset, model, and experiment versioning
+(see [docs/traceability.md](docs/traceability.md)).
+{% endif %}
+
+## Repository structure
+
+```
+{{ project_slug }}/
+{%- if profile != 'software' %}
+├── research/            # papers, notes, algorithms, assumptions, references
+{%- endif %}
+{%- if profile != 'software' %}
+├── experiments/         # definitions, configurations, datasets, results, reports
+├── benchmarks/          # scenarios, configurations, reports
+{%- endif %}
+{%- if profile == 'ai-ml' %}
+├── datasets/            # dataset cards and versioning notes
+├── models/              # model registry notes and configuration
+├── evaluation/          # evaluation protocols and reports
+{%- endif %}
+{%- if language != 'generic' %}
+├── src/                 # source code ({{ language }} layout)
+{%- endif %}
+{%- if language == 'generic' %}
+├── src/                 # source code (language-independent layout)
+{%- endif %}
+├── tests/               # automated tests (smoke tests generated)
+├── scripts/             # helper scripts (run_tests.sh, validate_structure.sh)
+├── docs/                # architecture, testing, traceability, reproducibility
+{%- if enable_openspec %}
+├── openspec/            # specifications (specs/) and changes (changes/)
+{%- endif %}
+{%- if enable_opencode %}
+├── .opencode/           # agents and skills for OpenCode
+├── opencode.jsonc       # OpenCode project configuration
+{%- endif %}
+{%- if enable_github_actions %}
+├── .github/workflows/   # CI workflow
+{%- endif %}
+{%- if enable_docker %}
+├── Dockerfile
+{%- endif %}
+{%- if enable_dvc %}
+├── .dvc/                # DVC starter configuration
+{%- endif %}
+{%- if enable_jupyter %}
+├── notebooks/           # Jupyter notebooks
+{%- endif %}
+{%- if enable_mlflow %}
+├── mlflow/              # MLflow tracking starter files
+{%- endif %}
+├── AGENTS.md            # instructions for AI coding assistants and humans
+├── CONTRIBUTING.md      # branching, commits, PR and testing conventions
+├── LICENSE
+└── .copier-answers.yml  # template answers (enables `copier update`)
+```
+
+## Setup
+
+{% if language == 'python' -%}
+Requires Python 3.12+ and [uv](https://docs.astral.sh/uv/).
+
+```bash
+uv sync
+uv run pytest          # smoke test
+```
+
+Layout: `src/{{ python_package }}/` (src layout), tests in `tests/`.
+Lint/format with Ruff (`uv run ruff check .`, configuration in `pyproject.toml`).
+{% elif language == 'rust' -%}
+Requires a Rust toolchain (`rustup`, stable channel).
+
+```bash
+cargo test             # smoke test
+cargo clippy           # lint
+cargo fmt --check      # format check
+```
+
+Layout: crate `{{ project_slug }}` with `src/main.rs`, `src/lib.rs`, tests in `tests/`.
+{% elif language == 'matlab' -%}
+Requires MATLAB (R2021b or later recommended). No MATLAB runtime is assumed by
+the generic template files; run the commands below inside MATLAB.
+
+```matlab
+addpath(genpath('src'));
+addpath(genpath('tests'));
+results = run_all_tests;   % from the project root
+```
+
+Layout: functions in `src/{{ package_name }}/`, unit tests
+(`matlab.unittest`) in `tests/`.
+{% elif language == 'r' -%}
+Requires R (4.x recommended). Package metadata lives in `DESCRIPTION`.
+
+```bash
+Rscript -e "renv::init()"                       # first time only
+Rscript -e "testthat::test_dir('tests/testthat')"
+```
+
+Layout: functions in `R/`, tests in `tests/testthat/` (testthat),
+lint configuration in `.lintr`.
+{% else -%}
+This is a language-independent (generic) project. Add your language's
+tooling under `src/` and tests under `tests/`, and record the choice in
+`docs/decisions/` (see [docs/decisions/README.md](docs/decisions/README.md)).
+Run `./scripts/validate_structure.sh` to check the expected layout.
+{% endif %}
+
+## Development workflow
+
+- Branch from `main`, use Conventional Commits, keep changes reviewable
+  (see [CONTRIBUTING.md](CONTRIBUTING.md)).
+{%- if enable_openspec %}
+- **Specification-driven:** describe behavior in `openspec/` before (or with)
+  implementation; see [openspec/changes/README.md](openspec/changes/README.md).
+{%- endif %}
+{%- if profile != 'software' %}
+- **Traceability:** keep the chain Research Source → Requirement → Spec →
+  Decision → Implementation → Test → Experiment Result
+  (see [docs/traceability.md](docs/traceability.md) and
+  [docs/experiments.md](docs/experiments.md)).
+{%- endif %}
+- **Testing:** passing unit tests prove implementation behavior, not
+  scientific validity; see [docs/testing-strategy.md](docs/testing-strategy.md).
+- **Reproducibility:** pin versions, seeds, and datasets; see
+  [docs/reproducibility.md](docs/reproducibility.md).
+
+## Testing
+
+{% if language == 'python' -%}
+```bash
+uv run pytest
+```
+{% elif language == 'rust' -%}
+```bash
+cargo test
+```
+{% elif language == 'matlab' -%}
+```matlab
+results = run_all_tests;
+```
+{% elif language == 'r' -%}
+```bash
+Rscript -e "testthat::test_dir('tests/testthat')"
+```
+{% else -%}
+```bash
+./scripts/run_tests.sh
+```
+{% endif %}
+See [docs/testing-strategy.md](docs/testing-strategy.md) for the language-independent
+strategy and its mapping to this project's framework.
+
+{% if profile != 'software' -%}
+## Experiments and benchmarks
+
+- Define experiments with `experiments/templates/experiment.md` (unique EXP id,
+  hypothesis, dataset + checksum, configuration, seed, software version).
+- Record benchmark scenarios under `benchmarks/scenarios/` and reports under
+  `benchmarks/reports/` using `experiments/templates/benchmark-report.md`.
+- Raw results are git-ignored by default; track summaries and metadata.
+  See [docs/experiments.md](docs/experiments.md).
+
+{% endif -%}
+{% if enable_opencode -%}
+## OpenCode usage
+
+This project is OpenCode-ready. Agents (`.opencode/agents/`) and skills
+(`.opencode/skills/`) are generated when OpenCode integration is enabled;
+see [AGENTS.md](AGENTS.md) for roles and rules. Configuration lives in
+`opencode.jsonc`. OpenCode is optional: the project works without it.
+{%- endif %}
+{% if enable_openspec -%}
+## OpenSpec usage
+
+Specifications live in `openspec/specs/`; proposed changes live in
+`openspec/changes/`. A starter `openspec/config.yaml` (schema `spec-driven`)
+is generated; run `openspec validate` to check it and `openspec init` /
+`openspec update` to refresh tool-managed integrations. OpenSpec is optional:
+the project works without it.
+{%- endif %}
+{% if enable_mkdocs -%}
+## Documentation site (MkDocs)
+
+```bash
+mkdocs serve
+```
+
+{%- endif %}
+{% if enable_docker -%}
+## Docker
+
+```bash
+docker build -t {{ project_slug }} .
+```
+
+{%- endif %}
+{% if enable_dvc -%}
+## Data versioning (DVC)
+
+A starter DVC configuration is included. Run `dvc init` to fully initialize
+it, then track datasets with `dvc add`.
+{%- endif %}
+{% if enable_jupyter -%}
+## Notebooks
+
+Example notebooks live in `notebooks/` (open with Jupyter; the example is
+markdown-only and kernel-independent).
+{%- endif %}
+{% if enable_mlflow -%}
+## Experiment tracking (MLflow)
+
+Starter files live in `mlflow/`. See `mlflow/README.md` for usage.
+{%- endif %}
+
+## Updating from the template
+
+This project was generated with [Copier](https://copier.readthedocs.io/).
+To pull template improvements later:
+
+```bash
+copier update --trust
+```
+
+Your answers are stored in `.copier-answers.yml`. See the template
+documentation for `copier update` conflict handling. Not using Copier?
+The project is a plain, self-contained repository.
+
+## License
+
+{{ license }} — see [LICENSE](LICENSE).

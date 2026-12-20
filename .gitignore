@@ -1,0 +1,13 @@
+# Template repository ignores (generated projects have their own .gitignore)
+__pycache__/
+*.py[co]
+.venv/
+.pytest_cache/
+.ruff_cache/
+dist/
+*.egg-info/
+.DS_Store
+.env
+.env.*
+!.env.example
+# Note: examples/ is committed intentionally — do not ignore it.

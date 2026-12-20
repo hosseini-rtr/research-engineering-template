@@ -1,0 +1,12 @@
+classdef Test{{ package_name }}Main < matlab.unittest.TestCase
+    %TEST{{ package_name | upper }}MAIN Smoke tests for {{ package_name }}Main.
+    %   Replace with real tests (see docs/testing-strategy.md); tag test
+    %   methods with TEST/REQ ids as the suite grows.
+
+    methods (Test)
+        function testGreeting(testCase)
+            out = {{ package_name }}Main();
+            testCase.verifyEqual(out, "Hello, world!");
+        end
+    end
+end

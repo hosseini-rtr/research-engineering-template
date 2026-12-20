@@ -1,0 +1,7 @@
+//! Integration smoke test for the generated crate.
+//! Extend alongside features (see docs/testing-strategy.md).
+
+#[test]
+fn smoke_greet() {
+    assert_eq!({{ package_name }}::greet(), "Hello, world!");
+}

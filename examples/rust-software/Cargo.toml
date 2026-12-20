@@ -1,0 +1,11 @@
+[package]
+name = "rust-service"
+version = "0.1.0"
+edition = "2021"
+description = "A reproducible research engineering project."
+license = "MIT"
+
+authors = ["RET Examples"]
+
+
+[dependencies]

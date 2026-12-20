@@ -1,0 +1,13 @@
+.git
+.github
+.opencode
+.venv
+__pycache__
+target
+experiments/results
+benchmarks/reports
+datasets
+models
+site
+.env
+.env.*

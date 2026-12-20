@@ -1,0 +1,5 @@
+# lintr configuration (see docs/testing-strategy.md)
+linters: linters_with_defaults(
+  line_length_linter(120)
+)
+exclusions: list("renv/**", "docs/**")

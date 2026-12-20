@@ -1,0 +1,14 @@
+Package: {{ r_package }}
+Title: {{ project_name }}
+Version: 0.1.0
+{% if author_name %}
+Authors@R: person("{{ author_name }}", role = c("aut", "cre"))
+{% endif %}
+Description: {{ project_description }}
+License: {{ license }}
+Encoding: UTF-8
+Roxygen: list(markdown = TRUE)
+Suggests:
+    testthat (>= 3.0.0),
+    lintr
+Config/testthat/edition: 3

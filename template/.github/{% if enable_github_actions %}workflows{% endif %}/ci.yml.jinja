@@ -1,0 +1,68 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+{% if language == 'python' -%}
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v4
+      - name: Install dependencies
+        run: uv sync
+      - name: Lint (Ruff)
+        run: uv run ruff check .
+      - name: Test (pytest)
+        run: uv run pytest
+{% elif language == 'rust' -%}
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          components: clippy, rustfmt
+      - name: Format check
+        run: cargo fmt --check
+      - name: Lint (clippy)
+        run: cargo clippy --all-targets -- -D warnings
+      - name: Test
+        run: cargo test
+{% elif language == 'r' -%}
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: r-lib/actions/setup-r@v2
+        with:
+          use-public-rspm: true
+      - name: Install test dependencies
+        run: Rscript -e "install.packages(c('testthat', 'pkgload'), repos='https://cloud.r-project.org')"
+      - name: Test (testthat)
+        run: Rscript -e "testthat::test_local()"
+{% elif language == 'matlab' -%}
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: MATLAB availability check
+        run: |
+          if ! command -v matlab >/dev/null 2>&1; then
+            echo "::error::MATLAB is not available on this runner. Configure a self-hosted, licensed MATLAB runner (see docs/deployment/README.md) or run run_all_tests locally."
+            exit 1
+          fi
+          matlab -batch "run_all_tests"
+{% else -%}
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Validate structure
+        run: ./scripts/validate_structure.sh
+      - name: Run tests (configure for your language)
+        run: ./scripts/run_tests.sh
+{% endif %}

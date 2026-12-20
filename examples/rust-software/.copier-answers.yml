@@ -1,0 +1,21 @@
+# Changes here will be overwritten by Copier; NEVER EDIT MANUALLY
+_commit: f22c177
+_src_path: .
+author_name: RET Examples
+copyright_year: '2026'
+enable_docker: false
+enable_dvc: false
+enable_github_actions: false
+enable_jupyter: false
+enable_mkdocs: false
+enable_mlflow: false
+enable_opencode: true
+enable_openspec: true
+init_git: false
+language: rust
+license: MIT
+organization: ''
+profile: software
+project_description: A reproducible research engineering project.
+project_name: Rust Service
+project_slug: rust-service
